@@ -1,0 +1,127 @@
+dag_type: plain_text
+description: A workflow for designing and manufacturing a car, from defining specifications
+  to final assembly and testing.
+name: build_car
+nodes:
+  assemble_car_body:
+    agent: false
+    description: Assemble the car's body.
+    name: assemble_car_body
+    nodes_depended_on:
+    - source_components
+    nodes_dependent_on: []
+    prompt: Assemble the car's body using the sourced or manufactured components.
+      Ensure proper fitment and quality.
+  assemble_chassis:
+    agent: false
+    description: Assemble the car's chassis.
+    name: assemble_chassis
+    nodes_depended_on:
+    - source_components
+    nodes_dependent_on: []
+    prompt: Assemble the chassis, including the suspension and steering system, using
+      the appropriate components.
+  conduct_quality_control:
+    agent: false
+    description: Perform quality control checks on the assembled car.
+    name: conduct_quality_control
+    nodes_depended_on:
+    - final_assembly
+    nodes_dependent_on: []
+    prompt: Inspect the car for defects or issues, checking all systems and components.
+      Address any problems found.
+  define_car_specifications:
+    agent: false
+    description: Define the car's specifications, including type, size, and features.
+    name: define_car_specifications
+    nodes_depended_on: []
+    nodes_dependent_on: []
+    prompt: Specify the type of car (e.g., sedan, SUV, truck), its size, and key features
+      (e.g., engine type, transmission, infotainment system).
+  design_car_body:
+    agent: false
+    description: Design the car's body, including exterior and interior.
+    name: design_car_body
+    nodes_depended_on:
+    - define_car_specifications
+    nodes_dependent_on: []
+    prompt: Create detailed designs for the car's exterior and interior based on the
+      defined specifications. Include dimensions, materials, and aesthetic features.
+  design_chassis:
+    agent: false
+    description: Design the car's chassis, including suspension and steering.
+    name: design_chassis
+    nodes_depended_on:
+    - define_car_specifications
+    nodes_dependent_on: []
+    prompt: Design the chassis, suspension, and steering system according to the car's
+      specifications. Consider factors like stability, handling, and comfort.
+  design_electrical_system:
+    agent: false
+    description: Design the car's electrical system, including wiring, battery, and
+      electronics.
+    name: design_electrical_system
+    nodes_depended_on:
+    - define_car_specifications
+    nodes_dependent_on: []
+    prompt: Design the electrical system, including the wiring harness, battery, starter,
+      alternator, and electronic components. Ensure compatibility with other systems.
+  final_assembly:
+    agent: false
+    description: Complete the final assembly of the car.
+    name: final_assembly
+    nodes_depended_on:
+    - install_electrical_system
+    nodes_dependent_on: []
+    prompt: Integrate all assembled components, including the body, chassis, engine,
+      transmission, and electrical system, into a complete vehicle. Ensure all systems
+      are functional.
+  install_electrical_system:
+    agent: false
+    description: Install the electrical system into the car.
+    name: install_electrical_system
+    nodes_depended_on:
+    - assemble_car_body
+    - install_engine_and_transmission
+    nodes_dependent_on: []
+    prompt: Install the electrical wiring, battery, and electronics into the car,
+      connecting all necessary components.
+  install_engine_and_transmission:
+    agent: false
+    description: Install the engine and transmission into the car.
+    name: install_engine_and_transmission
+    nodes_depended_on:
+    - assemble_chassis
+    nodes_dependent_on: []
+    prompt: Mount the engine and transmission into the chassis, ensuring proper alignment
+      and connection.
+  select_engine_and_transmission:
+    agent: false
+    description: Select the engine and transmission based on the car's specifications.
+    name: select_engine_and_transmission
+    nodes_depended_on:
+    - define_car_specifications
+    nodes_dependent_on: []
+    prompt: Choose an appropriate engine and transmission for the car based on its
+      type, size, and intended use. Consider performance, efficiency, and reliability.
+  source_components:
+    agent: false
+    description: Source or manufacture the necessary components for the car.
+    name: source_components
+    nodes_depended_on:
+    - design_car_body
+    - design_chassis
+    - select_engine_and_transmission
+    - design_electrical_system
+    nodes_dependent_on: []
+    prompt: Procure or manufacture components such as body panels, engine parts, transmission
+      components, electrical wiring, and other necessary parts according to the designs.
+  test_drive:
+    agent: false
+    description: Conduct a test drive to verify the car's performance and functionality.
+    name: test_drive
+    nodes_depended_on:
+    - conduct_quality_control
+    nodes_dependent_on: []
+    prompt: Take the car for a test drive to check its performance, handling, and
+      overall functionality. Identify and rectify any issues.

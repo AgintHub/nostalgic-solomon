@@ -1,0 +1,563 @@
+dag_type: spec
+description: Generated workflow from UI.
+name: create_workflow
+nodes:
+  add_execution_agents:
+    agent: false
+    description: Assign execution agents to tasks based on their characteristics
+    name: add_execution_agents
+    nodes_depended_on:
+    - define_fully_connected_workflow
+    nodes_dependent_on: []
+    output_structure:
+    - description: 'List of agent assignments in the format ''Agent Type: [list]''.'
+      key: agent_assignments
+      type: List[str]
+    - description: Description of task characteristics that influenced agent assignments.
+      key: task_characteristics
+      type: str
+    - description: Whether the agent assignments are valid based on task characteristics.
+      key: is_valid_assignment
+      type: bool
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: LOW
+        method: Use the output of the define_fully_connected_workflow node, which
+          provides the nodes and edges of the graph.
+        reason: The nodes and edges are necessary to determine the tasks and their
+          dependencies
+        text: Retrieve the list of nodes and edges from the fully connected workflow
+          graph
+      - complexity: LOW
+        impact: LOW
+        method: Use the output of the define_task_characteristics node, which provides
+          the task characteristics.
+        reason: The task characteristics are necessary to determine the execution
+          agents
+        text: Retrieve the task characteristics from the define_task_characteristics
+          node
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a decision tree or a mapping table to assign agents to tasks based
+          on their characteristics.
+        reason: This approach ensures that tasks are assigned to agents that can handle
+          their characteristics
+        text: Map each task to an execution agent based on its characteristics
+      - complexity: LOW
+        impact: LOW
+        method: Use string formatting to create the agent assignments in the required
+          format.
+        reason: The output must be in a specific format to be used by other nodes
+        text: 'Format the agent assignments in the required format ''Agent Type: [list]'''
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a validation algorithm to check if the agent assignments match
+          the task characteristics.
+        reason: This approach ensures that the agent assignments are valid and correct
+        text: Validate the agent assignments based on the task characteristics
+    prompt: 'Based on the task characteristics, assign execution agents to tasks.
+      Use a format like ''Agent Type: [list]''.'
+  clarify_workflow_objective:
+    agent: false
+    description: Understand what the workflow is intended to achieve
+    name: clarify_workflow_objective
+    nodes_depended_on: []
+    nodes_dependent_on: []
+    output_structure:
+    - description: A concise description of the workflow's objective
+      key: workflow_objective
+      type: str
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: HIGH
+        method: Use natural language processing techniques to analyze the workflow's
+          purpose and goals
+        reason: This step ensures that the workflow's objective is clearly understood
+          and provides a foundation for subsequent steps
+        text: Review the workflow's purpose and goals to understand what needs to
+          be achieved
+      - complexity: LOW
+        impact: MEDIUM
+        method: Apply text analysis techniques to extract key phrases and keywords
+        reason: This step helps to distill the workflow's objective into a concise
+          description
+        text: Identify key phrases and keywords that describe the workflow's objective
+      - complexity: LOW
+        impact: HIGH
+        method: Use plain language to write a concise description, ensuring it is
+          easy to understand and free of jargon
+        reason: This step provides a clear and succinct summary of the workflow's
+          objective
+        text: Craft a concise description of the workflow's objective (1-2 sentences)
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Apply validation techniques, such as checking for consistency and
+          completeness
+        reason: This step ensures that the workflow objective aligns with the workflow's
+          purpose and goals
+        text: Validate the workflow objective against the workflow's purpose and goals
+    prompt: Define the workflow's objective. What does the workflow aim to accomplish?
+      Provide a concise description (1-2 sentences).
+  create_concurrent_workflow:
+    agent: false
+    description: Create a concurrent workflow that leverages the identified independent
+      tasks
+    name: create_concurrent_workflow
+    nodes_depended_on:
+    - identify_concurrent_tasks
+    nodes_dependent_on: []
+    output_structure:
+    - description: List of tasks that can be executed concurrently
+      key: concurrent_tasks
+      type: List[str]
+    - description: List of task dependencies that were considered
+      key: task_dependencies
+      type: List[str]
+    - description: Whether the identified concurrent tasks are valid and correctly
+        identified
+      key: is_valid
+      type: bool
+    prd:
+      bullets: []
+    prompt: Based on the concurrent tasks, create a concurrent workflow that leverages
+      these tasks. Use a format like 'Task 1 && Task 2 && Task 3'.
+  decompose_objective:
+    agent: false
+    description: Break down the workflow objective into smaller, actionable tasks
+    name: decompose_objective
+    nodes_depended_on:
+    - clarify_workflow_objective
+    nodes_dependent_on: []
+    output_structure:
+    - description: List of tasks that comprise the workflow objective
+      key: task_list
+      type: List[str]
+    - description: Number of tasks in the list
+      key: task_numbers
+      type: int
+    - description: Whether the tasks are listed in bullet points or a numbered list
+      key: task_bullet_points
+      type: bool
+    prd:
+      bullets: []
+    prompt: Take the workflow objective and break it down into smaller, more manageable
+      tasks. Use bullet points or a numbered list (1-5 items).
+  define_fully_connected_workflow:
+    agent: false
+    description: Ensure the concurrent workflow is a fully connected, directed acyclic
+      graph (DAG)
+    name: define_fully_connected_workflow
+    nodes_depended_on:
+    - create_concurrent_workflow
+    nodes_dependent_on: []
+    output_structure:
+    - description: List of node names in the graph
+      key: nodes
+      type: str
+    - description: List of edge connections between nodes
+      key: edges
+      type: str
+    - description: Whether the graph is a directed acyclic graph
+      key: is_dag
+      type: bool
+    - description: Whether the graph is fully connected
+      key: is_connected
+      type: bool
+    prd:
+      bullets:
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Perform a GET request to the parent node's output to obtain the concurrent
+          workflow
+        reason: This is necessary because the concurrent workflow is not defined initially
+          and needs to be constructed from the parent node
+        text: Obtain the concurrent workflow from the parent node 'create_concurrent_workflow'
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a graph library (e.g., NetworkX, igraph) to deserialize the concurrent
+          workflow into a graph data structure
+        reason: This is required to operate on the graph structure and perform the
+          necessary checks and modifications
+        text: Deserialize the concurrent workflow into a graph data structure (e.g.,
+          graph library nodes)
+      - complexity: HIGH
+        impact: HIGH
+        method: Implement a recursive DFS function using the graph data structure
+          to traverse all nodes and edges
+        reason: This is necessary to check for cycles and acyclicity, and to build
+          the nodes and edges lists
+        text: Perform a depth-first search (DFS) on the graph to traverse all nodes
+          and edges
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use the graph data structure to add nodes or edges as necessary to
+          achieve the desired graph structure
+        reason: This is required to ensure that the graph is fully connected and acyclic
+        text: Add nodes or edges to the graph as needed to achieve a fully connected,
+          directed acyclic graph structure
+      - complexity: LOW
+        impact: LOW
+        method: Use a serialization library (e.g., JSON, XML) to serialize the updated
+          graph into a suitable format
+        reason: This is necessary to provide the updated graph structure as output
+        text: Serialize the updated graph into a format suitable for output
+      - complexity: LOW
+        impact: LOW
+        method: Return the updated lists as output
+        reason: This is required to provide the necessary output fields
+        text: Return the nodes, edges, is_dag, and is_connected lists as output
+    prompt: Review the concurrent workflow and ensure it is a fully connected, directed
+      acyclic graph (DAG). Add nodes or edges as needed to achieve this structure.
+  define_task_characteristics:
+    agent: false
+    description: Describe the characteristics of each task, including inputs, outputs,
+      and dependencies
+    name: define_task_characteristics
+    nodes_depended_on:
+    - identify_required_steps
+    nodes_dependent_on: []
+    output_structure:
+    - description: The task name
+      key: task_name
+      type: str
+    - description: The list of input values for the task
+      key: inputs
+      type: List[str]
+    - description: The list of output values for the task
+      key: outputs
+      type: List[str]
+    - description: The list of tasks that this task depends on
+      key: dependencies
+      type: List[str]
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: MEDIUM
+        method: Call the identify_required_steps node's output and assign it to a
+          variable named steps
+        reason: We need to have the list of required steps to get the task characteristics
+        text: Get the list of required steps from the identify_required_steps node
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use a for loop to iterate over the steps and call the define_task_characteristics
+          method for each step
+        reason: We need to get the task characteristics for each required step
+        text: Iterate over each required step to get its task characteristics
+      - complexity: LOW
+        impact: MEDIUM
+        method: Call the identify_concurrent_tasks node's output to get the inputs
+          for each task
+        reason: We need to get the inputs for each task
+        text: Get the inputs for each task from the identify_concurrent_tasks node
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Call the define_task_characteristics method for each task to get the
+          outputs
+        reason: We need to get the outputs for each task
+        text: Get the outputs for each task from the define_task_characteristics method
+      - complexity: LOW
+        impact: MEDIUM
+        method: Call the identify_concurrent_tasks node's output to get the dependencies
+          for each task
+        reason: We need to get the dependencies for each task
+        text: Get the dependencies for each task from the identify_concurrent_tasks
+          node
+    prompt: 'For each identified task, describe its inputs, outputs, and dependencies.
+      Use a format like ''Inputs: [list], Outputs: [list], Depends on: [list]''.'
+  generate_merged_workflow:
+    agent: false
+    description: Merge the concurrent workflow and execution agents into a single,
+      executable workflow
+    name: generate_merged_workflow
+    nodes_depended_on:
+    - add_execution_agents
+    nodes_dependent_on: []
+    output_structure:
+    - description: The merged workflow in a complex workflow format
+      key: merged_workflow
+      type: str
+    - description: List of execution agents assigned to tasks in the merged workflow
+      key: execution_agents
+      type: str
+    - description: Whether the merged workflow is valid and executable
+      key: workflow_validity
+      type: bool
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: LOW
+        method: Use the output of 'define_fully_connected_workflow' node, which provides
+          a fully connected, directed acyclic graph (DAG) of concurrent tasks
+        reason: The concurrent workflow is required to merge with execution agents
+        text: Retrieve the concurrent workflow from the output of the 'define_fully_connected_workflow'
+          node
+      - complexity: LOW
+        impact: LOW
+        method: 'Use the output of ''add_execution_agents'' node, which provides a
+          list of agent assignments in the format ''Agent Type: [list]'''
+        reason: The execution agents are required to assign to tasks in the merged
+          workflow
+        text: Retrieve the execution agents from the output of the 'add_execution_agents'
+          node
+      - complexity: MEDIUM
+        impact: HIGH
+        method: 'Use a graph-based approach to merge the concurrent workflow and execution
+          agents. Iterate through each task in the concurrent workflow and assign
+          the corresponding execution agents. Use a format like ''Workflow: [complex
+          workflow]'' to represent the merged workflow'
+        reason: This step produces the desired output of a merged workflow
+        text: Merge the concurrent workflow and execution agents into a single, executable
+          workflow
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use a set of predefined rules to validate the merged workflow. Check
+          for syntax errors, semantic correctness, and executability. Return a boolean
+          indicating whether the workflow is valid and executable
+        reason: This step ensures the merged workflow meets the requirements
+        text: Validate the merged workflow to ensure it is valid and executable
+      - complexity: LOW
+        impact: LOW
+        method: Use string formatting to produce the output in the required format.
+          The output should include the merged workflow, execution agents, and workflow
+          validity
+        reason: This step ensures the output meets the requirements
+        text: Format the output in the required format
+    prompt: 'Merge the concurrent workflow and execution agents into a single, executable
+      workflow. Use a format like ''Workflow: [complex workflow].'''
+  identify_concurrent_tasks:
+    agent: false
+    description: Determine tasks that can be executed concurrently without dependencies
+      or conflicts
+    name: identify_concurrent_tasks
+    nodes_depended_on:
+    - define_task_characteristics
+    nodes_dependent_on: []
+    output_structure:
+    - description: List of tasks that can be executed concurrently
+      key: concurrent_tasks
+      type: List[str]
+    - description: List of task dependencies that were considered
+      key: task_dependencies
+      type: List[str]
+    - description: Whether the identified concurrent tasks are valid and correctly
+        identified
+      key: is_valid
+      type: bool
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: HIGH
+        method: Use the output of the 'define_task_characteristics' node, which includes
+          task_name, inputs, outputs, and dependencies
+        reason: This step ensures that we have a clear understanding of task dependencies
+          and requirements
+        text: Review task characteristics from the 'define_task_characteristics' node
+          to understand task dependencies and requirements
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use graph algorithms or dependency analysis to identify independent
+          tasks
+        reason: This step helps to identify tasks that can be executed concurrently
+        text: Analyze task dependencies to identify tasks with no dependencies or
+          conflicts
+      - complexity: LOW
+        impact: LOW
+        method: Use a list data structure to store concurrent tasks
+        reason: This step provides a clear and organized output
+        text: Group identified concurrent tasks into a list
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use a validation algorithm or technique to verify the correctness
+          of concurrent tasks
+        reason: This step ensures that the identified concurrent tasks are valid and
+          correctly identified
+        text: Validate the identified concurrent tasks against the task dependencies
+          to ensure correctness
+      - complexity: LOW
+        impact: LOW
+        method: Use string formatting to create the output string
+        reason: This step ensures that the output is in the required format
+        text: 'Format the output in the required format ''Concurrent Tasks: [list]'''
+    prompt: 'Based on the task characteristics, identify tasks that can be executed
+      concurrently without dependencies or conflicts. Use a format like ''Concurrent
+      Tasks: [list].'''
+  identify_required_steps:
+    agent: false
+    description: Determine the fundamental steps required to complete the workflow
+    name: identify_required_steps
+    nodes_depended_on:
+    - decompose_objective
+    nodes_dependent_on: []
+    output_structure:
+    - description: List of fundamental steps required to complete the workflow
+      key: required_steps
+      type: List[str]
+    - description: List of verbs associated with each required step (e.g., 'create',
+        'manage', 'track')
+      key: step_verbs
+      type: List[str]
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: LOW
+        method: Use the task_list output from the decompose_objective node
+        reason: This step ensures that we start with a clear understanding of the
+          tasks that comprise the workflow objective.
+        text: Review the decomposed objective from the parent node 'decompose_objective'
+          and extract the task list.
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a verb-based approach to identify steps (e.g., 'create', 'manage',
+          'track')
+        reason: This step helps to break down each task into actionable steps that
+          can be executed.
+        text: Identify the fundamental steps required to complete each task in the
+          task list.
+      - complexity: LOW
+        impact: LOW
+        method: Use a filtering algorithm to eliminate duplicates and unnecessary
+          steps
+        reason: This step ensures that the list of required steps is concise and efficient.
+        text: Filter out any redundant or unnecessary steps.
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a topological sorting algorithm to order the steps
+        reason: This step ensures that the required steps are in a logical and executable
+          order.
+        text: Organize the required steps into a logical order.
+      - complexity: LOW
+        impact: LOW
+        method: Use a natural language processing (NLP) technique to extract verbs
+          from the step descriptions
+        reason: This step provides additional context for each required step.
+        text: Extract the verbs associated with each required step.
+      - complexity: LOW
+        impact: LOW
+        method: Use a templating engine to format the output in the required format
+        reason: This step ensures that the output is in the correct format for downstream
+          nodes.
+        text: Output the required steps and their associated verbs in the required
+          format.
+    prompt: Based on the decomposed objective, identify the fundamental steps required
+      to complete the workflow. Focus on verbs (e.g., 'create', 'manage', 'track').
+  update_and_iterate:
+    agent: false
+    description: Update and iterate on the workflow as needed to improve its effectiveness
+    name: update_and_iterate
+    nodes_depended_on:
+    - validate_output
+    nodes_dependent_on: []
+    output_structure:
+    - description: The updated workflow with improvements
+      key: updated_workflow
+      type: str
+    - description: List of iteration results, including changes made and their impact
+      key: iteration_results
+      type: str
+    - description: Whether the updated workflow is an improvement over the previous
+        version
+      key: is_improved
+      type: bool
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: MEDIUM
+        method: Analyze the validation comments and scores to determine areas for
+          improvement
+        reason: This step ensures that the update and iteration process is informed
+          by the validation results
+        text: Review the output of the validate_output node to identify areas for
+          improvement
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use techniques such as parallel processing, caching, and resource
+          optimization
+        reason: This step improves the efficiency and effectiveness of the workflow
+        text: Apply performance optimization techniques to the workflow
+      - complexity: LOW
+        impact: MEDIUM
+        method: Use techniques such as task elimination, step merging, and workflow
+          refactoring
+        reason: This step improves the readability and maintainability of the workflow
+        text: Simplify the workflow by removing unnecessary tasks or steps
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use techniques such as conditional statements, loops, and try-catch
+          blocks
+        reason: This step improves the robustness and flexibility of the workflow
+        text: Improve the adaptability of the workflow by adding conditional logic
+          and error handling
+      - complexity: MEDIUM
+        impact: HIGH
+        method: Use the validate_output node to validate the updated workflow
+        reason: This step ensures that the updated workflow is valid and effective
+        text: Validate the updated workflow to ensure it meets the requirements
+      - complexity: LOW
+        impact: LOW
+        method: Use a standardized format for documenting iteration results
+        reason: This step provides transparency and accountability for the update
+          and iteration process
+        text: Document the iteration results, including changes made and their impact
+    prompt: Update and iterate on the workflow as needed to improve its effectiveness.
+      Focus on areas such as performance optimization, simplification, and adaptability.
+  validate_output:
+    agent: false
+    description: Validate the output of the merging process to ensure it meets the
+      requirements
+    name: validate_output
+    nodes_depended_on:
+    - generate_merged_workflow
+    nodes_dependent_on: []
+    output_structure:
+    - description: Whether the merged workflow is valid
+      key: is_valid
+      type: bool
+    - description: List of comments or suggestions for improving the workflow
+      key: validation_comments
+      type: List[str]
+    - description: A score indicating the conciseness of the workflow (between 0 and
+        1)
+      key: conciseness_score
+      type: float
+    - description: A score indicating the readability of the workflow (between 0 and
+        1)
+      key: readability_score
+      type: float
+    prd:
+      bullets:
+      - complexity: LOW
+        impact: HIGH
+        method: Use a checklist to verify that the workflow has a clear objective,
+          is concise, and has a logical structure
+        reason: This step ensures that the output of the merging process is valid
+          and meets the requirements
+        text: Review the merged workflow output from the generate_merged_workflow
+          node to ensure it meets the requirements
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a natural language processing (NLP) library to analyze the workflow
+          and calculate a conciseness score between 0 and 1
+        reason: A concise workflow is easier to understand and maintain
+        text: Evaluate the conciseness of the merged workflow using a scoring system
+      - complexity: MEDIUM
+        impact: MEDIUM
+        method: Use a readability metric such as Flesch-Kincaid Grade Level or Gunning-Fog
+          Index to calculate a readability score between 0 and 1
+        reason: A readable workflow is easier to understand and execute
+        text: Assess the readability of the merged workflow using a scoring system
+      - complexity: LOW
+        impact: LOW
+        method: Use a templating system to generate comments based on common workflow
+          issues such as ambiguity, redundancy, or complexity
+        reason: Validation comments help improve the workflow
+        text: Provide validation comments or suggestions for improving the workflow
+      - complexity: LOW
+        impact: HIGH
+        method: Use a simple conditional statement to determine validity based on
+          the conciseness and readability scores
+        reason: A boolean validity indicator simplifies downstream processing
+        text: Return a boolean indicating whether the merged workflow is valid
+    prompt: Review the output of the merging process to ensure it meets the requirements.
+      Focus on the workflow's conciseness, readability, and overall structure.

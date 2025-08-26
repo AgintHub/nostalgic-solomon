@@ -1,0 +1,160 @@
+dag_type: plain_text
+description: A workflow for building a car, from design to final assembly and testing.
+name: build_car
+nodes:
+  assemble_car_body:
+    agent: false
+    description: Assemble the car body using the prototype as a reference.
+    name: assemble_car_body
+    nodes_depended_on:
+    - create_car_body_prototype
+    nodes_dependent_on:
+    - final_assemble_car
+    prompt: Assemble the car body, ensuring proper fitment and finish.
+  assemble_chassis:
+    agent: false
+    description: Assemble the chassis using the prototype as a reference.
+    name: assemble_chassis
+    nodes_depended_on:
+    - create_chassis_prototype
+    nodes_dependent_on:
+    - final_assemble_car
+    prompt: Assemble the chassis, ensuring proper alignment and attachment of components.
+  create_car_body_prototype:
+    agent: false
+    description: Create a prototype of the car body based on the design.
+    name: create_car_body_prototype
+    nodes_depended_on:
+    - design_car_body
+    nodes_dependent_on:
+    - assemble_car_body
+    prompt: Fabricate a prototype of the car body using the specified materials and
+      dimensions.
+  create_chassis_prototype:
+    agent: false
+    description: Create a prototype of the chassis based on the design.
+    name: create_chassis_prototype
+    nodes_depended_on:
+    - design_chassis
+    nodes_dependent_on:
+    - assemble_chassis
+    prompt: Fabricate a prototype of the chassis using the specified materials and
+      dimensions.
+  create_engine_prototype:
+    agent: false
+    description: Create a prototype of the engine based on the design.
+    name: create_engine_prototype
+    nodes_depended_on:
+    - design_engine
+    nodes_dependent_on:
+    - test_engine
+    prompt: Fabricate a prototype of the engine using the specified components and
+      materials.
+  create_transmission_prototype:
+    agent: false
+    description: Create a prototype of the transmission based on the design.
+    name: create_transmission_prototype
+    nodes_depended_on:
+    - design_transmission
+    nodes_dependent_on:
+    - test_transmission
+    prompt: Fabricate a prototype of the transmission using the specified components
+      and materials.
+  design_car_body:
+    agent: false
+    description: Create a detailed design for the car body, including shape, materials,
+      and dimensions.
+    name: design_car_body
+    nodes_depended_on: []
+    nodes_dependent_on:
+    - create_car_body_prototype
+    prompt: Design the car body, considering factors like aerodynamics, safety, and
+      aesthetics. Provide detailed specifications.
+  design_chassis:
+    agent: false
+    description: Design the chassis, including the frame, suspension, and steering
+      components.
+    name: design_chassis
+    nodes_depended_on: []
+    nodes_dependent_on:
+    - create_chassis_prototype
+    prompt: Design the chassis, focusing on strength, stability, and handling. Specify
+      materials and dimensions.
+  design_engine:
+    agent: false
+    description: Design the engine, including type, size, and performance characteristics.
+    name: design_engine
+    nodes_depended_on: []
+    nodes_dependent_on:
+    - create_engine_prototype
+    prompt: Design the engine, considering factors like power output, efficiency,
+      and emissions. Provide detailed specifications.
+  design_transmission:
+    agent: false
+    description: Design the transmission system, including type and gear ratios.
+    name: design_transmission
+    nodes_depended_on: []
+    nodes_dependent_on:
+    - create_transmission_prototype
+    prompt: Design the transmission, focusing on performance, efficiency, and reliability.
+      Specify gear ratios and other key parameters.
+  final_assemble_car:
+    agent: false
+    description: Complete the final assembly of the car, integrating all major components.
+    name: final_assemble_car
+    nodes_depended_on:
+    - assemble_car_body
+    - assemble_chassis
+    - install_engine
+    - install_transmission
+    nodes_dependent_on:
+    - test_car
+    prompt: Assemble the car, ensuring all components are properly installed and functioning.
+  install_engine:
+    agent: false
+    description: Install the engine in the car.
+    name: install_engine
+    nodes_depended_on:
+    - test_engine
+    nodes_dependent_on:
+    - final_assemble_car
+    prompt: Install the engine, ensuring proper mounting, cooling, and electrical
+      connections.
+  install_transmission:
+    agent: false
+    description: Install the transmission in the car.
+    name: install_transmission
+    nodes_depended_on:
+    - test_transmission
+    nodes_dependent_on:
+    - final_assemble_car
+    prompt: Install the transmission, ensuring proper mounting, linkage, and electrical
+      connections.
+  test_car:
+    agent: false
+    description: Conduct thorough testing of the completed car.
+    name: test_car
+    nodes_depended_on:
+    - final_assemble_car
+    nodes_dependent_on: []
+    prompt: Test the car, including performance, safety, and reliability checks.
+  test_engine:
+    agent: false
+    description: Test the engine prototype to validate performance and reliability.
+    name: test_engine
+    nodes_depended_on:
+    - create_engine_prototype
+    nodes_dependent_on:
+    - install_engine
+    prompt: Conduct thorough testing of the engine, including dyno testing and stress
+      testing.
+  test_transmission:
+    agent: false
+    description: Test the transmission prototype to validate performance and reliability.
+    name: test_transmission
+    nodes_depended_on:
+    - create_transmission_prototype
+    nodes_dependent_on:
+    - install_transmission
+    prompt: Conduct thorough testing of the transmission, including dyno testing and
+      stress testing.
